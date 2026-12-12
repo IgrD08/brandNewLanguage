@@ -3,7 +3,7 @@
 static void nodePrint      (treeNode_t *root, FILE *filePointer);
 static void singleNodeDump (treeNode_t *root, int depth, FILE *filePointer);
 
-treeNode_t *createNode (LanguageNodeTypes_t type, nodeData_t data, treeNode_t *left, treeNode_t *right)
+treeNode_t *createNode(LanguageNodeTypes_t type, nodeData_t data, treeNode_t *left, treeNode_t *right)
 {
     treeNode_t *newNode = (treeNode_t *)calloc(1, sizeof(treeNode_t));
 
@@ -17,14 +17,14 @@ treeNode_t *createNode (LanguageNodeTypes_t type, nodeData_t data, treeNode_t *l
     newNode->left  = left;
     newNode->right = right;
 
-    if (newNode->type == OP)
-    {
-        LOG("Tree after adding ");
-        operationPrint(logFile, newNode->data.op);
-        fprintf(logFile, " :\n");
-    }
-    else if (newNode->type == NUM) LOG("Tree after adding " TREE_SPEC ":\n", newNode->data.val);
-    else if (newNode->type == VAR) LOG("Tree after adding %c:\n", newNode->data.var);
+    // if (newNode->type == OP)
+    // {
+    //     LOG("Tree after adding ");
+    //     operationPrint(logFile, newNode->data.op);
+    //     fprintf(logFile, " :\n");
+    // }
+    // else if (newNode->type == NUM) LOG("Tree after adding " TREE_SPEC ":\n", newNode->data.val);
+    // else if (newNode->type == VAR) LOG("Tree after adding %s:\n", tableNamesGet(&variableTable, newNode->data.n));
 
     return newNode;
 }
@@ -76,31 +76,26 @@ treeNode_t *treePrint(treeNode_t *root, const char *fileName)
 
 void nodePrint(treeNode_t *root, FILE *filePointer)
 {
-    fprintf(filePointer, "(");
+    fprintf(filePointer, "( ");
 
-    if (root->left)
-    {
-        nodePrint(root->left, filePointer);
-    }
 
     switch (root->type)
     {
         case NUM:
 
             fprintf(filePointer, TREE_SPEC, root->data.val);
-
+            // fprintf(filePointer, " ");
             break;
 
         case VAR:
 
-            fprintf(filePointer, "%c", root->data.var);
-
+            fprintf(filePointer, "%s", tableNamesGet(&variableTable, root->data.varIndex));
             break;
 
         case OP:
 
             operationPrint(filePointer, root->data.op);
-
+            fprintf(filePointer, " ");
             break;
 
         default:
@@ -108,9 +103,22 @@ void nodePrint(treeNode_t *root, FILE *filePointer)
             break;
     }
 
+    if (root->left)
+    {
+        nodePrint(root->left, filePointer);
+    }
+    else
+    {
+        fprintf(filePointer, " nil");
+    }
+
     if (root->right)
     {
         nodePrint(root->right, filePointer);
+    }
+    else
+    {
+        fprintf(filePointer, " nil ");
     }
 
     fprintf(filePointer, ")");
@@ -180,14 +188,12 @@ void singleNodeDump(treeNode_t *node, int depth, FILE *filePointer)
 
             fprintf(filePointer, "\tnode%p[shape = box, style = filled, label = \"" TREE_SPEC "\", fillcolor = \"#95ff72\", color = \"#259200\"];\n",
                     node, node->data.val);
-
             break;
 
         case VAR:
 
-            fprintf(filePointer, "\tnode%p[shape = triangle, style = filled, label = \"%c\", fillcolor = \"#00f2ff\", color = \"#0075a7\"];\n",
-                    node, node->data.var);
-
+            fprintf(filePointer, "\tnode%p[shape = triangle, style = filled, label = \"%s\", fillcolor = \"#00f2ff\", color = \"#0075a7\"];\n",
+                    node, tableNamesGet(&variableTable, node->data.varIndex));
             break;
 
         case OP:
@@ -195,7 +201,6 @@ void singleNodeDump(treeNode_t *node, int depth, FILE *filePointer)
             fprintf(filePointer, "\tnode%p[shape = circle, style = filled, label = \"", node);
             operationPrint(filePointer, node->data.op);
             fprintf(filePointer, "\", fillcolor = \"#ff72fa\", color = \"#920092\"];\n");
-
             break;
 
         default:
@@ -331,6 +336,26 @@ void operationPrint(FILE *filePointer, LanguageOperations_t operation)
         case UNARY_MINUS:
 
             fprintf(filePointer, "-");
+            break;
+
+        case END_OF_PROGRAM:
+
+            fprintf(filePointer, "END_OF_PROGRAMM");
+            break;
+
+        case ASSIGNMENT:
+
+            fprintf(filePointer, "=");
+            break;
+
+        case SEMICOLON:
+
+            fprintf(filePointer, ";");
+            break;
+
+        case IF:
+
+            fprintf(filePointer, "IF");
             break;
 
         default:

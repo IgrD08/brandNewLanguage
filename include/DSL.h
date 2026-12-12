@@ -4,7 +4,7 @@
 #include "tree.h"
 
 #define _NUM(X) createNode(NUM, {.val = X}, NULL, NULL)
-#define _VAR(X) createNode(VAR, {.var = X}, NULL, NULL)
+#define _VAR(X) createNode(VAR, {.varIndex = X}, NULL, NULL)
 
 #define _ADD(X, Y)      createNode(OP, {.op = ADD}, X, Y)
 #define _SUB(X, Y)      createNode(OP, {.op = SUB}, X, Y)
@@ -26,12 +26,17 @@
 #define _LN(X)          createNode(OP, {.op = LN}, NULL, X)
 #define _SQRT(X)        createNode(OP, {.op = SQRT}, NULL, X)
 #define _UNARY_MINUS(X) createNode(OP, {.op = UNARY_MINUS}, NULL, X)
-#define _DIFF(X)        createNode(OP, {.op = DIFF}, NULL, X)
+
+#define _END_OF_PROGRAM createNode(OP,    {.op = END_OF_PROGRAM}, NULL, NULL)
+#define _OPEN_PARENTHESIS createNode(OP,  {.op = OPEN_PARENTHESIS}, NULL, NULL)
+#define _CLOSE_PARENTHESIS createNode(OP, {.op = CLOSE_PARENTHESIS}, NULL, NULL)
+#define _IF createNode(OP,                {.op = IF}, NULL, NULL)
+#define _ASSIGNMENT createNode(OP,        {.op = ASSIGNMENT}, NULL, NULL)
+#define _SEMICOLON createNode(OP,         {.op = SEMICOLON}, NULL, NULL)
+#define _OPEN_BRACE createNode(OP,        {.op = OPEN_BRACE}, NULL, NULL)
+#define _CLOSE_BRACE createNode(OP,       {.op = CLOSE_BRACE}, NULL, NULL)
 
 #define _CL(X)          copyTree(X->left)
 #define _CR(X)          copyTree(X->right)
-
-#define _DL(X)          _DIFF(_CL(X))
-#define _DR(X)          _DIFF(_CR(X))
 
 #endif // DSL_H

@@ -1,8 +1,8 @@
 #ifndef TREE_H
 #define TREE_H
 
-typedef double treeElem_t;
-#define TREE_SPEC "%lg"
+typedef long int treeElem_t;
+#define TREE_SPEC "%ld"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,6 +12,8 @@ typedef double treeElem_t;
 #include <time.h>
 #include "logger.h"
 #include "fileUtility.h"
+
+const size_t MAX_VAR_LEN = 128;
 
 enum LanguageNodeTypes_t
 {
@@ -42,25 +44,39 @@ enum LanguageOperations_t
     LN          = 17,
     SQRT        = 18,
     UNARY_MINUS = 19,
-    DIFF        = 20
+    END_OF_PROGRAM   = 20,
+    OPEN_PARENTHESIS  = 21,
+    CLOSE_PARENTHESIS = 22,
+    IF                = 23,
+    ASSIGNMENT        = 24,
+    SEMICOLON         = 25,
+    OPEN_BRACE        = 26,
+    CLOSE_BRACE       = 27
+};
+
+struct tableNames
+{
+    char **names;
+    size_t size;
+    size_t capacity;
 };
 
 union nodeData_t
 {
     treeElem_t val;
-    char var;
+    size_t varIndex;
     LanguageOperations_t op;
 };
 
 struct treeNode_t
 {
-    LanguageNodeTypes_t type;
+    LanguageNodeTypes_t       type;
     nodeData_t                data;
     treeNode_t                *left;
     treeNode_t                *right;
 };
 
-uint64_t   recountHash(treeNode_t *node, uint64_t *hash);
+extern tableNames variableTable;
 
 treeNode_t *createNode  (LanguageNodeTypes_t type, nodeData_t data, treeNode_t *left, treeNode_t *right);
 
@@ -68,8 +84,14 @@ void deleteNode         (treeNode_t *node);
 void destroyTree        (treeNode_t *root);
 
 treeNode_t *treePrint   (treeNode_t *root, const char *fileName);
+void operationPrint     (FILE *filePointer, LanguageOperations_t operation);
+
 void treeDump           (treeNode_t *node);
 
-void operationPrint (FILE *filePointer, LanguageOperations_t operation);
+void tableNamesInit      (tableNames *table);
+char **tableNamesRealloc (tableNames *table);
+int tableNamesAdd        (tableNames *table, char *string);
+const char *tableNamesGet(tableNames *table, size_t index);
+void tableNamesDestroy   (tableNames *table);
 
 #endif // TREE_H

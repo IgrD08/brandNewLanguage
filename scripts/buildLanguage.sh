@@ -11,6 +11,8 @@ mkdir -p logs/img
 echo "Compilation started"
 
 g++ src/tree.cpp \
+    src/recursiveDescent.cpp \
+    src/variableProcessing.cpp \
     src/logger.cpp \
     src/main.cpp \
     src/fileUtility.cpp \
@@ -26,7 +28,6 @@ g++ src/tree.cpp \
     -Wno-varargs -Wstack-protector -fcheck-new -fsized-deallocation -fstack-protector -fstrict-overflow \
     -flto-odr-type-merging -fno-omit-frame-pointer -pie -fPIE -Werror=vla \
     -fsanitize=address,alignment,bool,bounds,enum,float-cast-overflow,float-divide-by-zero,integer-divide-by-zero,leak,nonnull-attribute,null,object-size,return,returns-nonnull-attribute,shift,signed-integer-overflow,undefined,unreachable,vla-bound,vptr \
-    -lraylib -lGL -lm -lpthread -ldl -lrt -lX11 \
     -o bin/language
 
 echo "Compilation completed. Running the program"
