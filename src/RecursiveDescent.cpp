@@ -14,6 +14,9 @@ static treeNode_t *getOperator(treeNode_t **nodesArray, size_t *token);
 static treeNode_t *getAssignment(treeNode_t **nodesArray, size_t *token);
 static treeNode_t *getIf(treeNode_t **nodesArray, size_t *token);
 static treeNode_t *getOperators(treeNode_t **nodesArray, size_t *token);
+static treeNode_t *getFunction(treeNode_t **nodesArray, size_t *token);
+static treeNode_t *getFunctions(treeNode_t **nodesArray, size_t *token);
+static treeNode_t *getFunctionParameters(treeNode_t **nodesArray, size_t *token);
 
 struct keywords_t
 {
@@ -111,7 +114,7 @@ treeNode_t *lexicalAnalysis(const char *fileName)
             if (!isKeyword)
             {
                 int index = tableNamesAdd(&variableTable, string);
-                nodesArray[elemCounter] = _VAR(index);
+                nodesArray[elemCounter] = _VAR((size_t)index);
             }
         }
         else
@@ -130,7 +133,7 @@ treeNode_t *lexicalAnalysis(const char *fileName)
             else if (treeBuffer[token] == '}') nodesArray[elemCounter] = _CLOSE_BRACE;
             else
             {
-                lexicalError(treeBuffer, token, "$");
+                lexicalError(treeBuffer, (int)token, "$");
             }
 
             token++;
@@ -141,7 +144,7 @@ treeNode_t *lexicalAnalysis(const char *fileName)
 
     free(treeBuffer);
 
-    // for (size_t i = 0; i < elemCounter; i++) -- for debug
+    // for (size_t i = 0; i < elemCounter; i++)
     // {
     //     treeDump(nodesArray[i]);
     // }
@@ -166,14 +169,14 @@ __attribute__((noreturn)) void lexicalError(const char *buffer, int token, const
 {
     fprintf(stderr, "Lexical error: expected <<%s>>, got <<%c>>\n", expected, buffer[token]);
 
-    for (size_t i = 0; i + 1 < token; i++)
+    for (size_t i = 0; i + 1 < (size_t)token; i++)
     {
         fprintf(stderr, " ");
     }
 
     fprintf(stderr, "^\n");
 
-    for (size_t i = 0; i + 1 < token; i++)
+    for (size_t i = 0; i + 1 < (size_t)token; i++)
     {
         fprintf(stderr, " ");
     }
@@ -186,7 +189,7 @@ __attribute__((noreturn)) void lexicalError(const char *buffer, int token, const
 treeNode_t *getG(treeNode_t **nodesArray, size_t *token)
 {
 
-    treeNode_t *node = getOperators(nodesArray, token);
+    treeNode_t *node = getFunctions(nodesArray, token);
 
     if (nodesArray[*token]->type == OP && nodesArray[*token]->data.op == END_OF_PROGRAM)
     {
@@ -199,6 +202,102 @@ treeNode_t *getG(treeNode_t **nodesArray, size_t *token)
     }
 
     return node;
+}
+
+treeNode_t *getFunctions(treeNode_t **nodesArray, size_t *token)
+{
+    if (nodesArray[*token]->type == OP && nodesArray[*token]->data.op == CLOSE_BRACE)
+    {
+        return NULL;
+    }
+    if (nodesArray[*token]->type == OP && nodesArray[*token]->data.op == END_OF_PROGRAM)
+    {
+        return nodesArray[*token];
+    }
+printf("uhhhhhhhh%d",nodesArray[*token]->type );
+    treeNode_t *node = getFunction(nodesArray, token);
+
+    treeNode_t *op = _FUNC;
+    op->left = node;
+    op->right = getFunctions(nodesArray, token);
+
+    return op;
+}
+
+treeNode_t *getFunction(treeNode_t **nodesArray, size_t *token)
+{printf("uhhhhhhhh%d",nodesArray[*token]->type );
+    if (nodesArray[*token]->type != VAR)
+    {
+        syntaxError(nodesArray, token, 'f');
+    }
+
+    treeNode_t *node = nodesArray[*token];
+    (*token)++;
+
+    if (nodesArray[*token]->type == OP && nodesArray[*token]->data.op == OPEN_PARENTHESIS)
+    {
+        free(nodesArray[*token]);
+        (*token)++;
+
+        node->left = getFunctionParameters(nodesArray, token);
+
+        if (nodesArray[*token]->type == OP && nodesArray[*token]->data.op == CLOSE_PARENTHESIS)
+        {
+            free(nodesArray[*token]);
+            (*token)++;
+        }
+        else
+        {
+            syntaxError(nodesArray, token, ')');
+        }
+    }
+    else
+    {
+        syntaxError(nodesArray, token, '(');
+    }
+
+    if (nodesArray[*token]->type == OP && nodesArray[*token]->data.op == OPEN_BRACE)
+    {
+        free(nodesArray[*token]);
+        (*token)++;
+
+        node->right = getOperators(nodesArray, token);
+
+        if (nodesArray[*token]->type == OP && nodesArray[*token]->data.op == CLOSE_BRACE)
+        {
+            free(nodesArray[*token]);
+            (*token)++;
+
+            return node;
+        }
+        else
+        {
+            syntaxError(nodesArray, token, '}');
+        }
+    }
+    else
+    {
+        syntaxError(nodesArray, token, '{');
+    }
+
+    return node;
+}
+
+treeNode_t *getFunctionParameters(treeNode_t **nodesArray, size_t *token)
+{
+    if (nodesArray[*token]->type == VAR)
+    {
+        treeNode_t *node = _PARAM;
+        node->left = nodesArray[*token];
+        (*token)++;
+
+        node->right = getFunctionParameters(nodesArray, token);
+
+        return node;
+    }
+
+    return NULL;
+
 }
 
 treeNode_t *getOperators(treeNode_t **nodesArray, size_t *token)

@@ -44,14 +44,16 @@ enum LanguageOperations_t
     LN          = 17,
     SQRT        = 18,
     UNARY_MINUS = 19,
-    END_OF_PROGRAM   = 20,
+    END_OF_PROGRAM    = 20,
     OPEN_PARENTHESIS  = 21,
     CLOSE_PARENTHESIS = 22,
     IF                = 23,
     ASSIGNMENT        = 24,
     SEMICOLON         = 25,
     OPEN_BRACE        = 26,
-    CLOSE_BRACE       = 27
+    CLOSE_BRACE       = 27,
+    FUNC              = 28,
+    PARAM             = 29
 };
 
 struct tableNames
@@ -77,6 +79,7 @@ struct treeNode_t
 };
 
 extern tableNames variableTable;
+extern tableNames functionsTable;
 
 treeNode_t *createNode  (LanguageNodeTypes_t type, nodeData_t data, treeNode_t *left, treeNode_t *right);
 
@@ -93,5 +96,7 @@ char **tableNamesRealloc (tableNames *table);
 int tableNamesAdd        (tableNames *table, char *string);
 const char *tableNamesGet(tableNames *table, size_t index);
 void tableNamesDestroy   (tableNames *table);
+
+void compileToAsm(const char *treeFile, treeNode_t *root, const char *asmFile);
 
 #endif // TREE_H

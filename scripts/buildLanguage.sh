@@ -12,7 +12,8 @@ echo "Compilation started"
 
 g++ src/tree.cpp \
     src/recursiveDescent.cpp \
-    src/variableProcessing.cpp \
+    src/tableProcessing.cpp \
+    src/backend.cpp \
     src/logger.cpp \
     src/main.cpp \
     src/fileUtility.cpp \
@@ -23,7 +24,7 @@ g++ src/tree.cpp \
     -Wnon-virtual-dtor -Wopenmp-simd -Woverloaded-virtual -Wpacked -Wpointer-arith -Winit-self \
     -Wredundant-decls -Wshadow -Wsign-conversion -Wsign-promo -Wstrict-null-sentinel -Wstrict-overflow=2 \
     -Wsuggest-attribute=noreturn -Wsuggest-final-methods -Wsuggest-final-types -Wsuggest-override \
-    -Wswitch-default -Wsync-nand -Wundef -Wunreachable-code -Wunused -Wuseless-cast \
+    -Wsync-nand -Wundef -Wunreachable-code -Wunused -Wuseless-cast \
     -Wvariadic-macros -Wno-literal-suffix -Wno-missing-field-initializers -Wno-narrowing -Wno-old-style-cast \
     -Wno-varargs -Wstack-protector -fcheck-new -fsized-deallocation -fstack-protector -fstrict-overflow \
     -flto-odr-type-merging -fno-omit-frame-pointer -pie -fPIE -Werror=vla \

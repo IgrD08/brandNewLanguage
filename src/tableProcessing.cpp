@@ -33,15 +33,15 @@ int tableNamesAdd(tableNames *table, char *string)
         if (strcmp(table->names[i], string) == 0)
         {
             free(string);
-            return i;
+            return (int)i;
         }
     }
 
     table->names[table->size] = string;
-    int index = table->size;
+    size_t index = table->size;
     table->size++;
 
-    return index;
+    return (int)index;
 }
 
 const char *tableNamesGet(tableNames *table, size_t index)

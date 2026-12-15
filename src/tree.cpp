@@ -78,13 +78,11 @@ void nodePrint(treeNode_t *root, FILE *filePointer)
 {
     fprintf(filePointer, "( ");
 
-
     switch (root->type)
     {
         case NUM:
 
             fprintf(filePointer, TREE_SPEC, root->data.val);
-            // fprintf(filePointer, " ");
             break;
 
         case VAR:
@@ -356,6 +354,16 @@ void operationPrint(FILE *filePointer, LanguageOperations_t operation)
         case IF:
 
             fprintf(filePointer, "IF");
+            break;
+
+        case PARAM:
+
+            fprintf(filePointer, "PARAM");
+            break;
+
+        case FUNC:
+
+            fprintf(filePointer, "FUNC");
             break;
 
         default:
