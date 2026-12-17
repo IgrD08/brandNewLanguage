@@ -9,11 +9,10 @@ typedef long int treeElem_t;
 #include <string.h>
 #include <sys/stat.h>
 #include <cstdint>
+#include <assert.h>
 #include <time.h>
 #include "logger.h"
 #include "fileUtility.h"
-
-const size_t MAX_VAR_LEN = 128;
 
 enum LanguageNodeTypes_t
 {
@@ -53,7 +52,14 @@ enum LanguageOperations_t
     OPEN_BRACE        = 26,
     CLOSE_BRACE       = 27,
     FUNC              = 28,
-    PARAM             = 29
+    PARAM             = 29,
+    CALL              = 30,
+    CALL_PARAM        = 31,
+    RETURN            = 32,
+    OUT               = 33,
+    IN                = 34,
+    WHILE             = 35
+
 };
 
 struct tableNames
@@ -79,7 +85,6 @@ struct treeNode_t
 };
 
 extern tableNames variableTable;
-extern tableNames functionsTable;
 
 treeNode_t *createNode  (LanguageNodeTypes_t type, nodeData_t data, treeNode_t *left, treeNode_t *right);
 

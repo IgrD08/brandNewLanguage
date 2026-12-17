@@ -1,9 +1,7 @@
 #include "../include/tree.h"
 #include "../include/language.h"
-#include "../include/DSL.h"
 
 tableNames variableTable  = {};
-tableNames functionsTable = {};
 
 int main(int argc, char *argv[])
 {
@@ -19,7 +17,6 @@ int main(int argc, char *argv[])
 
     fprintf(logFile, "<pre>\n");
     tableNamesInit(&variableTable);
-    tableNamesInit(&functionsTable);
 
     treeNode_t *root = lexicalAnalysis(argv[1]);
     treePrint(root, "files/output.txt");
@@ -27,9 +24,7 @@ int main(int argc, char *argv[])
 
     destroyTree(root);
     tableNamesDestroy(&variableTable);
-    tableNamesDestroy(&functionsTable);
     closeFile(&logFile);
-
 
     return 0;
 }

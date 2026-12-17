@@ -31,6 +31,8 @@ treeNode_t *createNode(LanguageNodeTypes_t type, nodeData_t data, treeNode_t *le
 
 void deleteNode(treeNode_t *node)
 {
+    assert(node);
+
     if (node)
     {
         if (node->left)
@@ -51,6 +53,8 @@ void deleteNode(treeNode_t *node)
 
 void destroyTree(treeNode_t *root)
 {
+    assert(root);
+
     deleteNode(root);
 
     return;
@@ -58,6 +62,9 @@ void destroyTree(treeNode_t *root)
 
 treeNode_t *treePrint(treeNode_t *root, const char *fileName)
 {
+    assert(root);
+    assert(fileName);
+
     FILE *filePointerWrite = NULL;
 
     if (fileOpening(&filePointerWrite, fileName, "w") == 1)
@@ -76,6 +83,9 @@ treeNode_t *treePrint(treeNode_t *root, const char *fileName)
 
 void nodePrint(treeNode_t *root, FILE *filePointer)
 {
+    assert(root);
+    assert(filePointer);
+
     fprintf(filePointer, "( ");
 
     switch (root->type)
@@ -173,6 +183,8 @@ void treeDump(treeNode_t *node)
 
 void singleNodeDump(treeNode_t *node, int depth, FILE *filePointer)
 {
+    assert(filePointer);
+
     if (node == NULL)
     {
         fprintf(stderr, "ERROR: can't draw node\n");
@@ -234,6 +246,8 @@ void singleNodeDump(treeNode_t *node, int depth, FILE *filePointer)
 
 void operationPrint(FILE *filePointer, LanguageOperations_t operation)
 {
+    assert(filePointer);
+
     switch (operation)
     {
         case ADD:
@@ -364,6 +378,31 @@ void operationPrint(FILE *filePointer, LanguageOperations_t operation)
         case FUNC:
 
             fprintf(filePointer, "FUNC");
+            break;
+
+        case CALL:
+
+            fprintf(filePointer, "CALL");
+            break;
+
+        case CALL_PARAM:
+
+            fprintf(filePointer, "CALL_PARAM");
+            break;
+
+        case RETURN:
+
+            fprintf(filePointer, "RETURN");
+            break;
+
+        case IN:
+
+            fprintf(filePointer, "IN");
+            break;
+
+        case OUT:
+
+            fprintf(filePointer, "OUT");
             break;
 
         default:

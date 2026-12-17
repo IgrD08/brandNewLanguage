@@ -35,9 +35,9 @@ void compileToAsm(const char *treeFile, treeNode_t *root, const char *asmFile)
 
     closeFile(&treeFilePointer);
 
+    fprintf(asmFilePointer, "CALL :main\n");
+    fprintf(asmFilePointer, "HLT\n\n");
     compileNode(treeBuffer, root, asmFilePointer);
-
-    fprintf(asmFilePointer, "HLT");
 
     free(treeBuffer);
 
@@ -62,7 +62,7 @@ void compileNode(const char *treeBufferPointer, treeNode_t *root, FILE *asmFileP
 
         case VAR:
 
-            fprintf(asmFilePointer, "PUSH [%zu]\n", 1000 + root->data.varIndex);
+            fprintf(asmFilePointer, "PUSH [BX + %zu]\n", root->data.varIndex);
             break;
 
         case OP:
@@ -100,7 +100,7 @@ void compileNode(const char *treeBufferPointer, treeNode_t *root, FILE *asmFileP
                 case ASSIGNMENT:
 
                     compileNode(treeBufferPointer, root->right, asmFilePointer);
-                    fprintf(asmFilePointer, "POP [%zu]\n", 1000 + root->left->data.varIndex);
+                    fprintf(asmFilePointer, "POP [BX + %zu]\n", root->left->data.varIndex);//TODO magic 1000
                     break;
 
                 case SEMICOLON:
@@ -120,6 +120,61 @@ void compileNode(const char *treeBufferPointer, treeNode_t *root, FILE *asmFileP
                         fprintf(asmFilePointer, ":%d\n", lastLabelNumber);
                         break;
                     }
+
+                case FUNC:
+
+                    fprintf(asmFilePointer, ":%s\n", tableNamesGet(&variableTable, root->left->data.varIndex));
+                    compileNode(treeBufferPointer, root->left->left, asmFilePointer);
+                    compileNode(treeBufferPointer, root->left->right, asmFilePointer);
+                    compileNode(treeBufferPointer, root->right, asmFilePointer);
+                    break;
+
+                case PARAM:
+
+                    fprintf(asmFilePointer, "POP [BX + %zu]\n", root->left->data.varIndex);
+                    compileNode(treeBufferPointer, root->right, asmFilePointer);
+                    break;
+
+                case CALL:
+
+                    compileNode(treeBufferPointer, root->left->left, asmFilePointer);
+
+                    fprintf(asmFilePointer, "PUSH %zu\n", variableTable.size);
+                    fprintf(asmFilePointer, "PUSH BX\n");
+                    fprintf(asmFilePointer, "ADD\n");
+                    fprintf(asmFilePointer, "POP BX\n");
+
+                    fprintf(asmFilePointer, "CALL :%s\n", tableNamesGet(&variableTable, root->left->data.varIndex));
+
+                    fprintf(asmFilePointer, "PUSH BX\n");
+                    fprintf(asmFilePointer, "PUSH %zu\n", variableTable.size);
+                    fprintf(asmFilePointer, "SUB\n");
+                    fprintf(asmFilePointer, "POP BX\n");
+                    break;
+
+                case CALL_PARAM:
+
+                    compileNode(treeBufferPointer, root->right, asmFilePointer);
+                    fprintf(asmFilePointer, "PUSH [BX + %zu]\n", root->left->data.varIndex);
+                    break;
+
+                case RETURN:
+
+                    compileNode(treeBufferPointer, root->left, asmFilePointer);
+                    fprintf(asmFilePointer, "RET\n\n");
+                    break;
+
+                case IN:
+
+                    compileNode(treeBufferPointer, root->left, asmFilePointer);
+                    fprintf(asmFilePointer, "IN_OF\n");
+                    break;
+
+                case OUT:
+
+                    compileNode(treeBufferPointer, root->left, asmFilePointer);
+                    fprintf(asmFilePointer, "OUT_OF\n");
+                    break;
 
                 default:
 

@@ -56,7 +56,7 @@ const char *tableNamesGet(tableNames *table, size_t index)
 
 void tableNamesDestroy(tableNames *table)
 {
-    for (size_t i = 0; i < table->capacity; i++)
+    for (size_t i = 0; i < table->size; i++)
     {
         free(table->names[i]);
     }
